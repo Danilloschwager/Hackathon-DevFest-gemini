@@ -1,6 +1,9 @@
-﻿.env
+.env
 venv/
 __pycache__/
 *.pyc
 
-dados/*.tmp
+dados/
+# chave da conta de serviço do Firebase
+firebase-chave.json
+*-firebase-adminsdk-*.json

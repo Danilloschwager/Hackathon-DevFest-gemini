@@ -4,9 +4,9 @@ Educa-Med — Camada de Aplicação (rotas da API).
 Fluxo de uma mensagem no /chat:
     1. valida a mensagem               (services/seguranca.py)
     2. bloqueia casos clínicos reais   (services/seguranca.py)
-    3. pergunta para a IA              (services/ia_service.py)
-    4. atualiza perfil e cronograma    (services/perfil.py, services/cronograma.py)
-    5. registra a resposta para checagem do aluno (services/respostas.py)
+    3. o AGENTE (Gemini) decide e executa ferramentas: salva o perfil,
+       consulta/altera o cronograma, cria material  (services/ia_service.py)
+    4. registra a resposta para checagem do aluno (services/respostas.py)
 """
 
 from pathlib import Path
@@ -18,16 +18,16 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from services import cronograma, respostas, seguranca
-from services.arquivos import limpar_todos_os_dados
-from services.ia_service import gerar_material_estudo, gerar_resposta_ia
-from services.perfil import atualizar_perfil, carregar_perfil
+load_dotenv()  # lê GEMINI_API_KEY e FIREBASE_CREDENTIALS do .env (antes dos imports abaixo)
 
-load_dotenv()  # lê a GROQ_API_KEY do arquivo .env
+from services import cronograma, respostas, seguranca  # noqa: E402
+from services.arquivos import limpar_todos_os_dados, usando_firestore  # noqa: E402
+from services.ia_service import MODELO_IA, chave_configurada, gerar_material_estudo, gerar_resposta_ia  # noqa: E402
+from services.perfil import carregar_perfil  # noqa: E402
 
 PASTA_FRONTEND = Path(__file__).resolve().parent / "frontend"
 
-app = FastAPI(title="Educa-Med — Assistente de Estudos para Medicina")
+app = FastAPI(title="Educa-Med — Agente de Estudos para Medicina (Gemini + Firebase)")
 app.mount("/static", StaticFiles(directory=PASTA_FRONTEND), name="static")
 
 
@@ -73,14 +73,9 @@ def chat(pedido: Mensagem):
         return {"mensagem": seguranca.RESPOSTA_BLOQUEIO, "bloqueada": True}
 
     try:
-        dados = gerar_resposta_ia(mensagem, carregar_perfil(), cronograma.listar_tarefas())
+        dados = gerar_resposta_ia(mensagem)
     except RuntimeError as erro_ia:
         raise HTTPException(status_code=503, detail=str(erro_ia))
-
-    perfil = atualizar_perfil(dados)
-
-    if len(dados["cronograma"]) > 0:
-        cronograma.substituir_tarefas_da_ia(dados["cronograma"])
 
     registro = respostas.registrar_resposta(
         mensagem, dados["mensagem"], dados["onde_conferir"], dados["material"]
@@ -90,10 +85,21 @@ def chat(pedido: Mensagem):
         "mensagem": dados["mensagem"],
         "material": dados["material"],
         "onde_conferir": dados["onde_conferir"],
+        "acoes": dados["acoes"],  # ferramentas que o agente executou nesta rodada
         "id_resposta": registro["id"],
-        "area_atual": perfil["area"],
-        "cronograma_atualizado": len(dados["cronograma"]) > 0,
+        "area_atual": carregar_perfil()["area"],
+        "cronograma_atualizado": dados["cronograma_atualizado"],
         "bloqueada": False,
+    }
+
+
+# ---------- Status: qual IA e qual banco estão ligados ----------
+@app.get("/status")
+def status():
+    return {
+        "ia": "gemini" if chave_configurada() else "demonstracao",
+        "modelo": MODELO_IA,
+        "banco": "firestore" if usando_firestore() else "json_local",
     }
 
 

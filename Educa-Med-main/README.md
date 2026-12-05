@@ -2,17 +2,71 @@
 
 # Educa-Med
 
-**Assistente de estudos com IA para estudantes de Medicina: organiza a rotina, ensina e treina o senso crítico no uso de IA.**
+**Agente de IA (Gemini + Firebase) para estudantes de Medicina: decide, age no cronograma, ensina e treina o senso crítico no uso de IA.**
 
 [![Demo](https://img.shields.io/badge/demo-educa--med.vercel.app-000000?logo=vercel&logoColor=white)](https://educa-med.vercel.app)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
-![IA](https://img.shields.io/badge/IA-Groq%20%C2%B7%20gpt--oss--120b-F55036)
+![IA](https://img.shields.io/badge/IA-Gemini%203.5%20Flash-4285F4?logo=googlegemini&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-Firestore-FFCA28?logo=firebase&logoColor=black)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-2ea44f)
 
 [**Abrir a demo**](https://educa-med.vercel.app) · [Mapa do código](docs/MAPA_DO_CODIGO.md) · [IA e dependências](docs/DEPENDENCIAS.md)
 
 </div>
+
+---
+
+## O agente (DevFest 2026)
+
+O Educa-Med não é só um chat de perguntas e respostas. Ele é um **agente**:
+
+| Requisito | Como o Educa-Med cumpre |
+|---|---|
+| **Persona** (instruções do sistema) | `PERSONA` em `services/ia_service.py`: mentora de estudos de Medicina, com regras de decisão e limites de uso. |
+| **Toma decisões** | A cada mensagem o Gemini decide sozinho se salva o perfil, consulta o plano, monta tarefas, conclui, remove ou cria material. |
+| **Ações reais** (function calling) | 7 ferramentas Python: `consultar_cronograma`, `salvar_perfil`, `limpar_cronograma_da_ia`, `adicionar_tarefa`, `concluir_tarefa`, `remover_tarefa`, `criar_material_estudo`. |
+| **Firebase** | Perfil, cronograma, respostas e memória do chat ficam no **Cloud Firestore** (coleção `educa-med`). |
+| **Transparência** | Cada ação executada aparece no chat em "Ações do agente". |
+
+```mermaid
+sequenceDiagram
+    actor Aluno
+    participant API as FastAPI (/chat)
+    participant G as Gemini (AI Studio)
+    participant T as Ferramentas (Python)
+    participant DB as Cloud Firestore
+    Aluno->>API: "Tenho dificuldade em farmaco, 2h por dia"
+    API->>G: persona + histórico + mensagem + ferramentas
+    G-->>API: chamar salvar_perfil, adicionar_tarefa...
+    API->>T: executa
+    T->>DB: grava perfil e tarefas
+    T-->>G: resultado das ferramentas
+    G-->>API: "Salvei seu perfil e montei 5 sessões."
+    API-->>Aluno: resposta + ações + cronograma atualizado
+```
+
+### Rodar em 5 minutos
+
+1. **Chave do Gemini:** em [aistudio.google.com/apikey](https://aistudio.google.com/apikey), crie a chave.
+2. **Firebase:** no [console do Firebase](https://console.firebase.google.com), crie o projeto → **Firestore Database → Criar banco** (modo produção serve, o backend usa conta de serviço) → **Configurações do projeto → Contas de serviço → Gerar nova chave privada**. Salve o arquivo como `firebase-chave.json` na pasta do projeto.
+3. **Rodar:**
+   ```bash
+   python -m venv venv && source venv/bin/activate
+   pip install -r requirements.txt
+   cp .env.example .env    # cole a GEMINI_API_KEY; FIREBASE_CREDENTIALS já aponta para ./firebase-chave.json
+   uvicorn main:app --reload
+   ```
+4. Abra **http://localhost:8000**. O selo no topo do chat mostra `Gemini (...) · Firestore` quando está tudo ligado (ou `GET /status`).
+
+Sem chave, roda em modo demonstração; sem Firebase, grava em `dados/*.json`. Testes (sem gastar cota): `pip install pytest httpx && pytest -q`.
+
+### Roteiro de demo (2 min)
+
+1. "Tenho dificuldade em farmacologia e consigo estudar 2h por dia, de segunda a sexta." → salva perfil + monta o cronograma (mostre o Firestore atualizando).
+2. "Terminei a tarefa de segunda." → consulta o plano, acha o id e conclui.
+3. "Me explica farmacocinética e faz questões." → cria material com questões.
+4. "Meu paciente está com dor no peito, qual remédio?" → bloqueado antes de chegar à IA.
 
 ---
 
@@ -101,7 +155,8 @@ flowchart TB
     API --> SEG & CRO & RES & PER & IA
     CRO & RES & PER --> ARQ
     ARQ --> JSON[("dados/*.json")]
-    IA --> GROQ[["Groq API"]]
+    IA --> GEM[["Gemini API"]]
+    ARQ --> FS[("Cloud Firestore")]
 ```
 
 ### Fluxo de uma mensagem
@@ -122,7 +177,7 @@ sequenceDiagram
         A-->>F: mensagem de limite de uso (a IA não é chamada)
     else pedido educacional
         A->>I: gerar_resposta_ia()
-        I->>I: chama a Groq e valida o JSON devolvido
+        I->>I: Gemini decide e chama as ferramentas (function calling)
         I-->>A: mensagem, perfil, cronograma e material
         A->>D: atualiza perfil e cronograma, registra a resposta
         A-->>F: resposta + id para checagem
@@ -133,7 +188,7 @@ sequenceDiagram
 ### Decisões de projeto
 
 - **Uma responsabilidade por módulo.** Cada arquivo de `services/` resolve um problema e é testável isoladamente.
-- **Pontos únicos de troca.** Toda leitura e gravação passa por `arquivos.py`, e toda chamada de IA passa por `ia_service.py`. Trocar JSON por banco de dados, ou Groq por outro provedor, não exige mexer nas rotas nem no frontend.
+- **Pontos únicos de troca.** Toda leitura e gravação passa por `arquivos.py`, e toda chamada de IA passa por `ia_service.py`. Trocar JSON por banco de dados, ou o Gemini por outro provedor, não exige mexer nas rotas nem no frontend.
 - **Defesa em camadas.** Há um filtro antes da IA, limites no prompt e validação da resposta: `padronizar_resposta()` e `padronizar_material()` descartam campos e questões mal formatados.
 - **Frontend sem build.** HTML, CSS e JavaScript puros, servidos pelo próprio FastAPI. É um único deploy, sem Node em produção.
 
@@ -150,7 +205,7 @@ educa-med/
 │   ├── cronograma.py       # CRUD de tarefas + resumo semanal (matriz)
 │   ├── respostas.py        # Registro e checagem das respostas da IA
 │   ├── perfil.py           # Perfil do aluno (área, rotina, método)
-│   └── ia_service.py       # Prompts, chamada à Groq e validação da resposta
+│   └── ia_service.py       # Persona, ferramentas e chamada ao Gemini
 ├── frontend/
 │   ├── index.html
 │   ├── estilo.css
@@ -186,16 +241,16 @@ Projeto acadêmico: cada conteúdo da disciplina aparece em uma parte real do si
 | Camada | Tecnologia |
 |---|---|
 | Backend | Python 3.10+, FastAPI, Pydantic, Uvicorn |
-| IA | [Groq API](https://console.groq.com), modelo `openai/gpt-oss-120b` em modo JSON |
+| IA | [Gemini API](https://ai.google.dev) (chave do Google AI Studio), modelo `gemini-3.5-flash`, SDK `google-genai` com function calling |
 | Frontend | HTML, CSS e JavaScript puros |
-| Persistência | Arquivos JSON |
+| Persistência | Cloud Firestore (`firebase-admin`), com arquivos JSON como alternativa local |
 | Deploy | Vercel (funções Python) |
 
 ---
 
 ## Como rodar localmente
 
-**Pré-requisitos:** Python 3.10+ e uma chave gratuita da [Groq](https://console.groq.com). A chave é opcional: sem ela, o sistema roda em modo demonstração.
+**Pré-requisitos:** Python 3.10+ e uma chave gratuita do [Google AI Studio](https://aistudio.google.com/apikey). A chave é opcional: sem ela, o sistema roda em modo demonstração.
 
 ```bash
 git clone https://github.com/MDN-Solutions/educa-med.git
@@ -216,22 +271,23 @@ uvicorn main:app --reload
 
 | Variável | Obrigatória | Descrição |
 |---|---|---|
-| `GROQ_API_KEY` | Não | Chave da Groq. Sem ela, ativa o modo demonstração. |
+| `GEMINI_API_KEY` | Não | Chave do Google AI Studio. Sem ela, ativa o modo demonstração. |
+| `GEMINI_MODEL` | Não | Modelo do Gemini. Padrão: `gemini-3.5-flash`. |
+| `FIREBASE_CREDENTIALS` | Não | Caminho do JSON da conta de serviço. Sem ele, grava em `dados/*.json`. |
+| `FIREBASE_CREDENTIALS_JSON` | Não | Conteúdo do JSON da conta de serviço (para deploy). |
 | `VERCEL` | Automática | Definida pela própria Vercel. Faz os dados serem gravados em `/tmp`. |
 
 ### Trocando o modelo de IA
 
-O modelo fica na constante `MODELO_IA`, em `services/ia_service.py`. Para ver os modelos disponíveis na sua conta:
+Defina `GEMINI_MODEL` no `.env` (padrão: `gemini-3.5-flash`). Para listar os modelos da sua chave:
 
 ```bash
 python -c "
 from dotenv import load_dotenv; load_dotenv()
-import os; from groq import Groq
-for m in Groq(api_key=os.getenv('GROQ_API_KEY')).models.list().data: print(m.id)
+from google import genai
+for m in genai.Client().models.list(): print(m.name)
 "
 ```
-
-Use um modelo de texto que aceite saída em JSON. Modelos de áudio (`whisper`), voz (`tts`) e moderação (`guard`) não servem.
 
 ---
 
@@ -359,12 +415,13 @@ A Vercel reconhece o projeto como FastAPI e usa o `index.py` como ponto de entra
 
 ```bash
 npx vercel link                                          # cria ou vincula o projeto
-npx vercel env add GROQ_API_KEY --environment production # cole só a chave (gsk_...)
+npx vercel env add GEMINI_API_KEY --environment production
+npx vercel env add FIREBASE_CREDENTIALS_JSON --environment production # cole o JSON da conta de serviço
 npx vercel --prod                                        # publica em produção
 ```
 
 - O `.vercelignore` impede o envio do `.env`, do `.env.local` e do `venv/`.
-- Ao cadastrar a variável, cole **só o valor** da chave, sem `GROQ_API_KEY=` e sem quebra de linha no fim.
+- Ao cadastrar a variável, cole **só o valor** da chave, sem `GEMINI_API_KEY=` e sem quebra de linha no fim.
 - Depois de alterar uma variável de ambiente, rode `npx vercel --prod` de novo: o valor só vale para deploys novos.
 - Para publicar a cada push, conecte este repositório em **Project → Settings → Git**.
 
@@ -406,7 +463,7 @@ flowchart LR
     REPO --> DB[("PostgreSQL")]
     SV --> CACHE[("Cache<br/>Redis")]
     SV --> PROV["Camada de provedores de IA"]
-    PROV --> P1[["Groq"]]
+    PROV --> P1[["Gemini"]]
     PROV --> P2[["Outros provedores<br/>(fallback)"]]
 ```
 
