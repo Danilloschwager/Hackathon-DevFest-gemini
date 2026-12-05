@@ -4,13 +4,19 @@
 
 **A IA que ajuda o estudante de Medicina a estudar melhor e a desconfiar dela na medida certa.**
 
-[![Demo](https://img.shields.io/badge/demo-abrir-000000?logo=vercel&logoColor=white)](https://LINK-DA-DEMO)
+[![Demo](https://img.shields.io/badge/demo-abrir-000000?logo=vercel&logoColor=white)](https://github.com/Danilloschwager/Hackathon-DevFest-gemini)
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 ![Gemini](https://img.shields.io/badge/IA-Gemini%20API-8E75B2?logo=googlegemini&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Banco%20de%20dados-Firebase-FFCA28?logo=firebase&logoColor=black)
 
 </div>
+
+<p align="center">
+ <img src="./assets/educa-med-banner.gif" alt="Banner animado do Educa-Med" width="100%" />
+</p>
+
+<p align="center"><sub>Banner animado ilustrativo da proposta do Educa-Med — não é uma gravação da interface real.</sub></p>
 
 ---
 
@@ -59,7 +65,7 @@ Sem chave de IA configurada, o sistema roda em **modo demonstração**.
 
 ##  Aviso
 
-O Educa-Med é uma ferramenta **educacional** de apoio aos estudos. Ele não fornece orientação médica, diagnóstico ou prescrição, e não substitui professores, livros-texto ou diretrizes oficiais. Conteúdo gerado por IA pode conter erros: confira sempre em fontes confiáveis.
+Desenvolvido por **Danillo Schwager**.
 
 ---
 
