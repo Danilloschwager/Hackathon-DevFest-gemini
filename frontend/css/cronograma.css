@@ -1,0 +1,129 @@
+/* =====================================================================
+   CRONOGRAMA — progresso, tarefas por dia e formulários do CRUD
+   ===================================================================== */
+.cronograma-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.cronograma-topo h2 { margin: 0; }
+.area-atual { font-size: 12px; color: var(--amber); text-align: right; }
+
+/* ---------- Progresso ---------- */
+.progresso-texto {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.barra { height: 6px; background: var(--surface-2); border-radius: var(--raio-pill); overflow: hidden; }
+.barra-preenchida { height: 100%; width: 0; background: var(--green); transition: width .35s ease; }
+
+/* ---------- Lista ---------- */
+.lista-tarefas { display: flex; flex-direction: column; gap: 14px; }
+.vazio { font-size: 13px; color: var(--muted); line-height: 1.6; margin: 0; }
+
+.grupo-dia {
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 10px 12px;
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .6);
+}
+.grupo-dia-titulo {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 14px;
+  padding-bottom: 4px;
+}
+.grupo-dia-titulo small { font-family: var(--font-body); font-weight: 500; font-size: 12px; color: var(--ink-soft); }
+
+.tarefa {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--paper-border);
+  font-size: 13px;
+}
+.tarefa input[type="checkbox"] { margin: 2px 0 0; accent-color: var(--green-ink); width: 15px; height: 15px; flex-shrink: 0; }
+.tarefa-texto { flex: 1; min-width: 0; line-height: 1.4; overflow-wrap: anywhere; }
+.tarefa-texto small { display: block; color: var(--ink-soft); font-size: 12px; margin-top: 2px; }
+.tarefa.feita .tarefa-nome { text-decoration: line-through; color: var(--ink-soft); }
+
+.origem-ia {
+  font-size: 10px;
+  font-weight: 600;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 4px;
+  padding: 1px 5px;
+  margin-left: 4px;
+  vertical-align: 1px;
+}
+
+.link-estudar {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--amber-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.link-estudar:hover { text-decoration: underline; }
+/* Enquanto a IA responde, não dá para pedir outro material */
+[data-ia-ocupada] .link-estudar { opacity: .45; cursor: wait; text-decoration: none; }
+
+.tarefa-acoes { display: flex; gap: 2px; opacity: .55; }
+.tarefa:hover .tarefa-acoes,
+.tarefa:focus-within .tarefa-acoes { opacity: 1; }
+.tarefa-acoes button {
+  background: none;
+  border: none;
+  color: var(--ink-soft);
+  font-size: 12px;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+.tarefa-acoes button:hover { background: var(--paper-border); color: var(--ink); }
+
+/* ---------- Tarefa em edição ---------- */
+.tarefa-edicao { flex-direction: column; align-items: stretch; gap: 6px; }
+.tarefa-edicao input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--paper-border);
+  border-radius: var(--raio-sm);
+  padding: 6px 8px;
+  font-size: 13px;
+  background: #fff;
+  color: var(--ink);
+}
+.tarefa-edicao .linha-form { display: flex; gap: 6px; }
+.tarefa-edicao .tarefa-acoes { opacity: 1; justify-content: flex-end; }
+.tarefa-edicao .tarefa-acoes .salvar { color: var(--ink); font-weight: 600; }
+
+/* ---------- Nova tarefa ---------- */
+.form-tarefa {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.form-tarefa h3 { margin: 0 0 2px; font-size: 13px; font-weight: 600; }
+.form-tarefa input {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: var(--raio);
+  padding: 9px 11px;
+  font-size: 13px;
+  width: 100%;
+  min-width: 0;
+}
+.form-tarefa input:focus { border-color: var(--amber); }
+.form-tarefa input::placeholder { color: var(--muted); }
+.form-tarefa .linha-form { display: flex; gap: 8px; }
+.form-tarefa .botao-primario { padding: 10px; font-size: 13.5px; }

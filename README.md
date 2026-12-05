@@ -84,7 +84,7 @@ Aplicação em **3 camadas**: o frontend fala com a API por HTTP/JSON, e a API d
 ```mermaid
 flowchart TB
     subgraph apresentacao["1 · Apresentação — frontend/"]
-        UI["index.html · estilo.css · app.js"]
+        UI["index.html · css/ · js/ (módulos ES)"]
     end
     subgraph aplicacao["2 · Aplicação — main.py"]
         API["Rotas REST (FastAPI) + validação (Pydantic)"]
@@ -135,7 +135,8 @@ sequenceDiagram
 - **Uma responsabilidade por módulo.** Cada arquivo de `services/` resolve um problema e é testável isoladamente.
 - **Pontos únicos de troca.** Toda leitura e gravação passa por `arquivos.py`, e toda chamada de IA passa por `ia_service.py`. Trocar JSON por banco de dados, ou Groq por outro provedor, não exige mexer nas rotas nem no frontend.
 - **Defesa em camadas.** Há um filtro antes da IA, limites no prompt e validação da resposta: `padronizar_resposta()` e `padronizar_material()` descartam campos e questões mal formatados.
-- **Frontend sem build.** HTML, CSS e JavaScript puros, servidos pelo próprio FastAPI. É um único deploy, sem Node em produção.
+- **Frontend sem build.** HTML, CSS e JavaScript puros (módulos ES nativos), servidos pelo próprio FastAPI. É um único deploy, sem Node em produção.
+- **Frontend em módulos.** Um arquivo por responsabilidade em `frontend/js/` e um CSS por área da tela em `frontend/css/`. Só o `api.js` conhece as rotas, e nenhum texto vindo da IA ou do aluno passa por `innerHTML`.
 
 ### Estrutura de pastas
 
@@ -153,8 +154,22 @@ educa-med/
 │   └── ia_service.py       # Prompts, chamada à Groq e validação da resposta
 ├── frontend/
 │   ├── index.html
-│   ├── estilo.css
-│   └── app.js
+│   ├── css/
+│   │   ├── base.css          # Tokens de design (cores, fontes, raios), reset e botões
+│   │   ├── layout.css        # Grade de 3 colunas + responsivo
+│   │   ├── barra-lateral.css # Marca, princípios e painel de senso crítico
+│   │   ├── chat.css          # Mensagens, sugestões e campo de envio
+│   │   ├── material.css      # Material de estudo, questões e rodapé de checagem
+│   │   └── cronograma.css    # Progresso, tarefas e formulários do CRUD
+│   └── js/
+│       ├── main.js           # Ponto de entrada: liga os módulos e carrega os dados
+│       ├── api.js            # Todas as chamadas HTTP (único lugar com as rotas)
+│       ├── dom.js            # el() para criar elementos + formatação segura de texto
+│       ├── mensagens.js      # Balões do chat, "digitando" e avisos de erro
+│       ├── chat.js           # Envio de mensagens, sugestões e respostas da IA
+│       ├── material.js       # Resumo, pontos-chave e questões com correção
+│       ├── checagem.js       # Checagem das respostas + painel de senso crítico
+│       └── cronograma.js     # CRUD das tarefas
 ├── docs/
 │   ├── MAPA_DO_CODIGO.md   # Conteúdo de Python → arquivo → função
 │   └── DEPENDENCIAS.md     # Detalhes da IA e erros comuns
@@ -187,7 +202,7 @@ Projeto acadêmico: cada conteúdo da disciplina aparece em uma parte real do si
 |---|---|
 | Backend | Python 3.10+, FastAPI, Pydantic, Uvicorn |
 | IA | [Groq API](https://console.groq.com), modelo `openai/gpt-oss-120b` em modo JSON |
-| Frontend | HTML, CSS e JavaScript puros |
+| Frontend | HTML, CSS e JavaScript puros (módulos ES, sem build) |
 | Persistência | Arquivos JSON |
 | Deploy | Vercel (funções Python) |
 

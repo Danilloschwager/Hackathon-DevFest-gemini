@@ -1,0 +1,61 @@
+/* =====================================================================
+   LAYOUT — 3 colunas no desktop, 2 no tablet, empilhado no celular
+   ===================================================================== */
+.app {
+  max-width: 1400px;
+  margin: 0 auto;
+  height: calc(100vh - 32px);
+  height: calc(100dvh - 32px);
+  min-height: 560px;
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr) 340px;
+  grid-template-rows: minmax(0, 1fr);
+  border: 1px solid var(--border);
+  border-radius: var(--raio-lg);
+  overflow: hidden;
+}
+
+.barra-lateral,
+.cronograma {
+  background: var(--surface);
+  padding: var(--respiro) 22px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+.barra-lateral { border-right: 1px solid var(--border); gap: 28px; }
+.barra-lateral > .botao-secundario { margin-top: auto; } /* fica no rodapé da coluna */
+.cronograma { border-left: 1px solid var(--border); gap: 16px; }
+
+.chat { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+
+/* ---------- Tablet: barra lateral vira faixa no topo ---------- */
+@media (max-width: 1180px) {
+  .app {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .barra-lateral {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 26px;
+    padding: 18px 22px;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .marca, .senso-critico { min-width: 220px; }
+  .principios { display: none; }
+  .barra-lateral > .botao-secundario { margin-top: 0; align-self: center; white-space: nowrap; }
+}
+
+/* ---------- Celular: tudo empilhado ---------- */
+@media (max-width: 820px) {
+  :root { --respiro: 18px; }
+  body { padding: 0; }
+  .app { display: block; height: auto; border: none; border-radius: 0; }
+  .barra-lateral { flex-wrap: wrap; }
+  .chat { height: 80vh; height: 80dvh; }
+  .cronograma { border-left: none; border-top: 1px solid var(--border); }
+}

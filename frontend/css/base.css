@@ -1,0 +1,116 @@
+/* =====================================================================
+   BASE — tokens de design, reset e elementos compartilhados
+   Para mudar a identidade visual, altere só as variáveis abaixo.
+   ===================================================================== */
+:root {
+  /* Superfícies escuras (fundo do app) */
+  --bg: #161D2E;
+  --surface: #1E2740;
+  --surface-2: #253050;
+  --border: #2E3752;
+  --text: #EDE7DA;
+  --muted: #9CA6C2;
+
+  /* "Papel" (cartões claros da IA e do cronograma) */
+  --paper: #FAF6EE;
+  --paper-2: #F2ECDD;
+  --paper-border: #E4DCC8;
+  --ink: #1F2A44;
+  --ink-soft: #7A7160;
+
+  /* Cores de destaque */
+  --amber: #F0A84E;
+  --amber-ink: #B5741E;   /* âmbar legível sobre o papel */
+  --on-amber: #23180A;
+  --green: #6CC497;
+  --green-ink: #3E9B6C;
+  --green-bg: #E3F4EA;
+  --red: #E8806A;
+  --red-ink: #C9583F;
+  --red-bg: #FBE6E1;
+
+  /* Tipografia */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Forma */
+  --raio-sm: 6px;
+  --raio: 8px;
+  --raio-lg: 12px;
+  --raio-pill: 999px;
+  --sombra-papel: 0 10px 24px -12px rgba(0, 0, 0, .55);
+  --respiro: 26px; /* padding horizontal das colunas */
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  font-family: var(--font-body);
+  color: var(--text);
+  padding: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+h2 {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+
+/* ---------- Botões compartilhados ---------- */
+.botao-primario {
+  background: var(--amber);
+  border: none;
+  color: var(--on-amber);
+  font-weight: 600;
+  font-size: 14px;
+  padding: 0 22px;
+  border-radius: var(--raio);
+}
+.botao-primario:hover { filter: brightness(1.06); }
+.botao-primario:disabled { opacity: .5; cursor: wait; filter: none; }
+
+.botao-secundario {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: var(--raio);
+  padding: 9px;
+  font-size: 12.5px;
+}
+.botao-secundario:hover { color: var(--text); border-color: var(--muted); }
+.botao-secundario.confirmar { color: var(--red); border-color: var(--red); }
+
+/* ---------- Acessibilidade ---------- */
+.so-leitor-de-tela {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.sem-js { text-align: center; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
