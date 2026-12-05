@@ -63,12 +63,6 @@ Em vez de pedir que o aluno confie na IA, o Educa-Med o treina a verificar:
 
 Sem chave de IA configurada, o sistema roda em **modo demonstração**.
 
-##  Aviso
-
-Desenvolvido por **Danillo Schwager**.
-
----
-
 <div align="center">
 
 Desenvolvido por **MDN**
