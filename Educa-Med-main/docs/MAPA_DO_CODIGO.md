@@ -52,4 +52,4 @@ Teste ao vivo: **http://localhost:8000/docs** (o FastAPI gera essa tela para tes
 5. Clicar em **"Testar limite: caso clínico"** → a mensagem é bloqueada antes de chegar na IA.
 6. Reiniciar o servidor e recarregar a página → tudo continua lá (arquivos JSON).
 
-> Sem internet ou sem `GROQ_API_KEY`, o sistema entra em **modo demonstração** e devolve um cronograma de exemplo.
+> Sem internet ou sem `GEMINI_API_KEY`, o sistema entra em **modo demonstração** e devolve um cronograma de exemplo.
