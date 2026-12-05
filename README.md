@@ -2,474 +2,490 @@
 
 # Educa-Med
 
-**Assistente de estudos com IA para estudantes de Medicina: organiza a rotina, ensina e treina o senso crítico no uso de IA.**
+### Agente de estudos com IA para estudantes de Medicina
 
-[![Demo](https://img.shields.io/badge/demo-educa--med.vercel.app-000000?logo=vercel&logoColor=white)](https://educa-med.vercel.app)
+**Planeje melhor. Estude com propósito. Acompanhe sua evolução.**
+
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
-![IA](https://img.shields.io/badge/IA-Groq%20%C2%B7%20gpt--oss--120b-F55036)
-![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-2ea44f)
+![FastAPI](https://img.shields.io/badge/FastAPI-API-009688?logo=fastapi&logoColor=white)
+![Groq](https://img.shields.io/badge/IA-Groq%20API-F55036)
+![Frontend](https://img.shields.io/badge/Frontend-HTML%20%7C%20CSS%20%7C%20JS-E34F26)
+![Storage](https://img.shields.io/badge/Persist%C3%AAncia-JSON-6C5CE7)
+![Status](https://img.shields.io/badge/status-prot%C3%B3tipo%20funcional-blue)
 
-[**Abrir a demo**](https://educa-med.vercel.app) · [Mapa do código](docs/MAPA_DO_CODIGO.md) · [IA e dependências](docs/DEPENDENCIAS.md)
+[Repositório](https://github.com/Danilloschwager/Hackathon-DevFest-gemini) · [Documentação da API](#api-e-endpoints) · [Instalação](#como-executar-localmente)
 
 </div>
+
+<p align="center">
+ <img src="./assets/educa-med-banner.gif" alt="Banner animado do Educa-Med" width="100%" />
+</p>
+
+<p align="center"><sub>Banner animado ilustrativo da proposta do Educa-Med — não é uma gravação da interface real.</sub></p>
 
 ---
 
 ## Sumário
 
-- [Sobre o projeto](#sobre-o-projeto)
-- [Funcionalidades](#funcionalidades)
-- [Letramento em IA na prática](#letramento-em-ia-na-prática)
+- [O problema](#o-problema)
+- [A solução](#a-solução)
+- [Persona e comportamento do agente](#persona-e-comportamento-do-agente)
+- [O que o sistema faz](#o-que-o-sistema-faz)
+- [Como o agente toma decisões](#como-o-agente-toma-decisões)
+- [Ações reais e persistência](#ações-reais-e-persistência)
+- [Alinhamento ao desafio do hackathon](#alinhamento-ao-desafio-do-hackathon)
 - [Arquitetura](#arquitetura)
 - [Tecnologias](#tecnologias)
-- [Como rodar localmente](#como-rodar-localmente)
-- [API](#api)
-- [Modelo de dados](#modelo-de-dados)
-- [Deploy na Vercel](#deploy-na-vercel)
-- [Segurança e limites de uso](#segurança-e-limites-de-uso)
-- [Limitações conhecidas](#limitações-conhecidas)
-- [Roadmap de escalabilidade](#roadmap-de-escalabilidade)
-- [Contribuindo](#contribuindo)
-- [Licença](#licença)
+- [Estrutura do projeto](#estrutura-do-projeto)
+- [Como executar localmente](#como-executar-localmente)
+- [Exemplos de uso](#exemplos-de-uso)
+- [API e endpoints](#api-e-endpoints)
+- [Segurança e responsabilidade](#segurança-e-responsabilidade)
+- [Limitações e próximos passos](#limitações-e-próximos-passos)
+- [Documentação complementar](#documentação-complementar)
 
 ---
 
-## Sobre o projeto
+## O problema
 
-Estudantes de Medicina lidam com uma rotina exigente, muito conteúdo e um uso cada vez maior de IA nos estudos. A facilidade de obter respostas rápidas faz muitos aceitarem o que a IA diz sem verificar fontes ou entender suas limitações, o que na Medicina é especialmente arriscado.
+Estudantes de Medicina precisam lidar com uma grande quantidade de assuntos, avaliações e atividades práticas. Sem planejamento, é fácil acumular conteúdos, estudar sem prioridades e perder a visão do próprio progresso.
 
-O **Educa-Med** usa a IA como **apoio** ao aprendizado, nunca como substituta do conhecimento:
+Além disso, ferramentas de IA podem entregar respostas convincentes, mas nem sempre estimulam o estudante a verificar as informações ou reconhecer os limites do conteúdo gerado.
 
-- **organiza** a rotina com cronogramas personalizados por área, tempo disponível e método de estudo;
-- **ensina** com resumos, pontos-chave e questões de múltipla escolha corrigidas na hora;
-- **forma senso crítico**: cada resposta indica onde conferir, e o próprio aluno registra se checou ou se encontrou um erro.
+**O desafio:** transformar a IA em uma ferramenta de apoio ao processo de aprendizagem — e não em apenas mais uma janela de conversa.
 
-O uso é **exclusivamente educacional**: casos clínicos reais, diagnósticos e pedidos de medicação são bloqueados antes de chegar à IA.
+## A solução
 
-> Evolução do *Humanizy Med*, que originalmente era um chatbot de orientação inicial em saúde.
+O **Educa-Med** é um assistente educacional que ajuda estudantes de Medicina a organizar a rotina de estudos, criar cronogramas, revisar conteúdos e acompanhar tarefas.
 
----
+A aplicação combina uma interface web, uma API em Python e um serviço de IA. A partir das informações fornecidas pelo estudante, o sistema identifica a área de interesse, a disponibilidade de tempo e o método de aprendizagem preferido. Com contexto suficiente, pode propor um cronograma; quando solicitado, também gera material de estudo com resumo, pontos-chave e questões de múltipla escolha.
 
-## Funcionalidades
+O projeto também incentiva o pensamento crítico: as respostas incluem uma indicação de onde conferir o conteúdo, e o estudante pode marcar se verificou a informação ou encontrou um possível erro.
 
-| | Funcionalidade | Como funciona |
-|---|---|---|
-| 🗓️ | **Cronograma personalizado** | A IA descobre a área, a rotina e o método de estudo e monta um plano por dia. O aluno pode criar, editar, concluir e remover tarefas (CRUD completo). |
-| 📚 | **Estudar com IA** | Em cada tarefa, gera um resumo em tópicos, pontos-chave e questões com correção e explicação. |
-| 💬 | **Chat que ensina** | Pedidos como *"me explica farmacocinética e faz questões"* geram o mesmo material direto no chat. |
-| 🛡️ | **Limites de uso** | Pedidos de caso clínico real, diagnóstico ou medicação são barrados antes da chamada à IA. |
-| 🔍 | **Checagem das respostas** | Toda resposta mostra *onde conferir* e os botões **Conferi na fonte** / **Achei um erro**. |
-| 📊 | **Painel de senso crítico** | Mostra a porcentagem de respostas da IA que o aluno checou. |
-| 🏷️ | **Transparência** | Tarefas sugeridas pela IA recebem o selo **IA**, diferenciando-as das criadas pelo aluno. |
-| 💾 | **Persistência** | Cronograma, perfil e histórico ficam salvos e são restaurados ao recarregar a página. |
-| 🧪 | **Modo demonstração** | Sem chave de IA configurada, o sistema responde com dados de exemplo e funciona até sem internet. |
+### Proposta de valor
+
+- **Personalização:** considera área de estudo, rotina e método preferido.
+- **Organização:** transforma objetivos em tarefas distribuídas ao longo da semana.
+- **Aprendizagem ativa:** oferece resumos, pontos-chave e questões para revisão.
+- **Senso crítico:** estimula a conferência das informações geradas pela IA.
+- **Ação além do chat:** atualiza perfil, cronograma e histórico por meio das rotinas do backend.
 
 ---
 
-## Letramento em IA na prática
+## Persona e comportamento do agente
 
-| Princípio | Como o sistema aplica |
+O agente assume a persona **Educa-Med**, um orientador de estudos acolhedor, objetivo e responsável, especializado em apoiar a organização acadêmica de estudantes de Medicina.
+
+### Instruções centrais da persona
+
+1. Entender qual área ou assunto o estudante deseja estudar.
+2. Identificar quanto tempo o estudante tem disponível.
+3. Reconhecer o método de estudo preferido, como resumos, questões ou revisão.
+4. Fazer perguntas adicionais quando ainda não houver contexto suficiente.
+5. Propor um cronograma simples e realista quando houver informações suficientes.
+6. Gerar material didático quando o estudante solicitar explicações ou exercícios.
+7. Incentivar a conferência do conteúdo em livros, diretrizes e materiais acadêmicos confiáveis.
+8. Não oferecer diagnóstico, prescrição ou conduta para casos clínicos reais.
+
+A persona e essas regras estão definidas no prompt de sistema em `Educa-Med-main/services/ia_service.py`.
+
+---
+
+## O que o sistema faz
+
+| Funcionalidade | Descrição |
 |---|---|
-| **Compreender** — saber que é uma IA e conhecer seus limites | Aviso fixo de uso educacional, selo **IA** nas tarefas geradas e rótulo *"gerado por IA"* em todo material de estudo. |
-| **Criticar** — conferir antes de confiar | *Onde conferir* em cada resposta, botões de checagem e taxa de verificação visível. Questões geradas por IA também podem errar, e o botão **Achei um erro** existe para isso. |
-| **Usar com apoio** — a IA não substitui professores e livros | Filtro de segurança antes da IA, instruções de limite no prompt e orientação para procurar professor ou serviço de saúde em situações reais. |
+| Chat educacional | Recebe pedidos em linguagem natural e responde considerando o perfil e o cronograma existente |
+| Cronograma personalizado | Sugere tarefas organizadas por dia, atividade e duração |
+| Material de estudo | Gera resumos, pontos-chave e de 3 a 5 questões de múltipla escolha |
+| Gestão de tarefas | Permite criar, listar, editar, concluir e remover atividades |
+| Perfil do estudante | Mantém área de estudo, rotina e método de aprendizagem identificados |
+| Checagem de respostas | Permite marcar respostas como pendentes, conferidas ou com erro |
+| Senso crítico | Calcula a proporção de respostas que o estudante marcou como conferidas |
+| Limites educacionais | Bloqueia solicitações reconhecidas como casos clínicos reais antes da chamada à IA |
+| Modo de demonstração | Sem chave da Groq configurada, apresenta dados de exemplo para demonstrar o fluxo |
+
+---
+
+## Como o agente toma decisões
+
+O comportamento não depende apenas de responder à última mensagem. O backend reúne a mensagem atual com o perfil e as tarefas já salvas para fornecer contexto ao modelo.
+
+```mermaid
+flowchart TD
+ A[Estudante envia uma mensagem] --> B[API valida o conteúdo]
+ B --> C{É uma solicitação clínica real?}
+ C -- Sim --> D[Aplica o limite de uso educacional]
+ D --> E[Retorna orientação de segurança]
+ C -- Não --> F[Carrega perfil e cronograma]
+ F --> G[Serviço de IA analisa o contexto]
+ G --> H{Há contexto suficiente para agir?}
+ H -- Não --> I[Solicita mais informações ou orienta o estudante]
+ H -- Sim --> J{Qual é a intenção?}
+ J -- Organizar --> K[Propõe ou atualiza o cronograma]
+ J -- Aprender --> L[Gera resumo e questões]
+ J -- Dúvida geral --> M[Produz orientação educacional]
+ K --> N[Backend atualiza os arquivos de dados]
+ L --> O[Backend registra o material no histórico]
+ M --> O
+ N --> P[Retorna o resultado à interface]
+ O --> P
+```
+
+### Exemplo de decisão
+
+**Mensagem:** “Tenho 1h30 por dia, quero estudar Anatomia e prefiro resumos e questões.”
+
+O sistema pode identificar:
+
+- Área de estudo: Anatomia.
+- Disponibilidade: 1h30 por dia.
+- Preferência: resumos e questões.
+- Próxima ação: propor um cronograma compatível com essas informações.
+
+Se o estudante pedir para estudar um tema específico, o fluxo pode gerar um resumo, destacar pontos importantes e criar questões para revisão.
+
+---
+
+## Ações reais e persistência
+
+O Educa-Med possui ações executadas pelo backend. Os dados são persistidos em arquivos JSON por meio dos módulos de serviço — portanto, o sistema não se limita a exibir uma resposta textual.
+
+| Ação | Onde é executada | Onde fica registrado |
+|---|---|---|
+| Atualizar o perfil do estudante | `services/perfil.py` | `dados/perfil.json` |
+| Criar ou substituir tarefas sugeridas pela IA | `services/cronograma.py` | `dados/tarefas.json` |
+| Criar, editar, concluir e remover tarefas | Rotas de tarefas em `main.py` e serviço de cronograma | `dados/tarefas.json` |
+| Registrar respostas e materiais gerados | `services/respostas.py` | `dados/respostas_ia.json` |
+| Atualizar o estado de checagem | `services/respostas.py` | `dados/respostas_ia.json` |
+
+**Importante:** na versão atualmente publicada, essas ações são acionadas pela lógica do backend após a resposta estruturada do modelo. O projeto ainda não implementa chamadas de ferramentas via Gemini Function Calling. Essa distinção é detalhada na seção de alinhamento ao desafio.
+
+---
+
+## Alinhamento ao desafio do hackathon
+
+O enunciado pede um agente construído com Gemini, com persona, capacidade de decisão e pelo menos uma ação real executada por Function Calling. A tabela abaixo descreve o estado do código que está neste repositório — sem atribuir ao projeto recursos que ainda não foram implementados.
+
+| Critério do enunciado | Situação no código atual | Evidência |
+|---|---|---|
+| Persona definida por instruções do sistema | Implementado | `PROMPT_SISTEMA` em `services/ia_service.py` |
+| Tomada de decisão com base no contexto | Implementado | Perfil, tarefas existentes e intenção da mensagem são considerados no fluxo de `/chat` |
+| Ação real além de responder | Implementado | Perfil, cronograma e histórico são gravados pelo backend em arquivos JSON |
+| Uso do Gemini | Pendente | A integração atual usa Groq com o modelo `openai/gpt-oss-20b` |
+| Function Calling / chamada de ferramentas pelo modelo | Pendente | O modelo retorna JSON estruturado; as ações são chamadas pela lógica Python, não por uma ferramenta selecionada pelo Gemini |
+
+### O que falta para cumprir literalmente o enunciado
+
+Para alinhar a implementação ao requisito específico de Gemini + Function Calling, os próximos passos técnicos são:
+
+1. Substituir a integração atual da Groq por uma integração com a API Gemini.
+2. Declarar ferramentas com schemas claros, por exemplo `salvar_perfil`, `criar_tarefa`, `listar_tarefas` e `atualizar_tarefa`.
+3. Processar a resposta de chamada de ferramenta do Gemini no backend.
+4. Executar a função Python correspondente, validar os argumentos e persistir o resultado.
+5. Enviar o resultado da ferramenta de volta ao modelo para que ele conclua a resposta ao estudante.
+6. Testar um fluxo completo em que a IA decide chamar uma ferramenta e a tarefa realmente aparece no cronograma.
+
+**Não confunda:** retornar um JSON com instruções para o backend não é, por si só, Function Calling. Para o critério ser atendido, a chamada de ferramenta deve fazer parte do fluxo de interação do modelo Gemini.
 
 ---
 
 ## Arquitetura
 
-Aplicação em **3 camadas**: o frontend fala com a API por HTTP/JSON, e a API delega as regras para módulos com uma responsabilidade cada.
+A aplicação está organizada em três camadas principais:
+
+1. **Frontend:** interface feita com HTML, CSS e JavaScript.
+2. **API:** rotas HTTP com FastAPI e validação de dados com Pydantic.
+3. **Serviços:** regras de negócio, integração com IA, segurança e persistência em JSON.
 
 ```mermaid
-flowchart TB
-    subgraph apresentacao["1 · Apresentação — frontend/"]
-        UI["index.html · css/ · js/ (módulos ES)"]
-    end
-    subgraph aplicacao["2 · Aplicação — main.py"]
-        API["Rotas REST (FastAPI) + validação (Pydantic)"]
-    end
-    subgraph dominio["3 · Regras, dados e IA — services/"]
-        SEG["seguranca.py<br/>limites de uso"]
-        CRO["cronograma.py<br/>CRUD de tarefas"]
-        RES["respostas.py<br/>checagem"]
-        PER["perfil.py<br/>perfil do aluno"]
-        IA["ia_service.py<br/>integração com a IA"]
-        ARQ["arquivos.py<br/>persistência"]
-    end
-    UI -- "HTTP / JSON" --> API
-    API --> SEG & CRO & RES & PER & IA
-    CRO & RES & PER --> ARQ
-    ARQ --> JSON[("dados/*.json")]
-    IA --> GROQ[["Groq API"]]
+flowchart LR
+ U[Estudante] --> FE[Frontend<br/>HTML · CSS · JS]
+ FE --> API[FastAPI<br/>main.py]
+ API --> SEC[Segurança<br/>seguranca.py]
+ API --> IA[Serviço de IA<br/>ia_service.py]
+ API --> DOM[Serviços de domínio]
+ DOM --> PROF[perfil.py]
+ DOM --> TASK[cronograma.py]
+ DOM --> RESP[respostas.py]
+ PROF --> STORE[(Arquivos JSON)]
+ TASK --> STORE
+ RESP --> STORE
+ IA --> GROQ[Groq API<br/>openai/gpt-oss-20b]
 ```
 
 ### Fluxo de uma mensagem
 
-```mermaid
-sequenceDiagram
-    actor Aluno
-    participant F as Frontend
-    participant A as main.py
-    participant S as seguranca.py
-    participant I as ia_service.py
-    participant D as perfil · cronograma · respostas
-
-    Aluno->>F: envia mensagem
-    F->>A: POST /chat
-    A->>S: validar_mensagem() e e_pedido_clinico()
-    alt caso clínico real
-        A-->>F: mensagem de limite de uso (a IA não é chamada)
-    else pedido educacional
-        A->>I: gerar_resposta_ia()
-        I->>I: chama a Groq e valida o JSON devolvido
-        I-->>A: mensagem, perfil, cronograma e material
-        A->>D: atualiza perfil e cronograma, registra a resposta
-        A-->>F: resposta + id para checagem
-    end
-    F-->>Aluno: resposta, material de estudo e cronograma atualizados
-```
-
-### Decisões de projeto
-
-- **Uma responsabilidade por módulo.** Cada arquivo de `services/` resolve um problema e é testável isoladamente.
-- **Pontos únicos de troca.** Toda leitura e gravação passa por `arquivos.py`, e toda chamada de IA passa por `ia_service.py`. Trocar JSON por banco de dados, ou Groq por outro provedor, não exige mexer nas rotas nem no frontend.
-- **Defesa em camadas.** Há um filtro antes da IA, limites no prompt e validação da resposta: `padronizar_resposta()` e `padronizar_material()` descartam campos e questões mal formatados.
-- **Frontend sem build.** HTML, CSS e JavaScript puros (módulos ES nativos), servidos pelo próprio FastAPI. É um único deploy, sem Node em produção.
-- **Frontend em módulos.** Um arquivo por responsabilidade em `frontend/js/` e um CSS por área da tela em `frontend/css/`. Só o `api.js` conhece as rotas, e nenhum texto vindo da IA ou do aluno passa por `innerHTML`.
-
-### Estrutura de pastas
-
-```
-educa-med/
-├── main.py                 # Rotas da API (chat, CRUD, estudo, checagem)
-├── index.py                # Ponto de entrada para a Vercel
-├── services/
-│   ├── arquivos.py         # Leitura e gravação de JSON
-│   ├── texto.py            # Normalização de texto e conversão de durações
-│   ├── seguranca.py        # Validação e bloqueio de pedidos clínicos
-│   ├── cronograma.py       # CRUD de tarefas + resumo semanal (matriz)
-│   ├── respostas.py        # Registro e checagem das respostas da IA
-│   ├── perfil.py           # Perfil do aluno (área, rotina, método)
-│   └── ia_service.py       # Prompts, chamada à Groq e validação da resposta
-├── frontend/
-│   ├── index.html
-│   ├── css/
-│   │   ├── base.css          # Tokens de design (cores, fontes, raios), reset e botões
-│   │   ├── layout.css        # Grade de 3 colunas + responsivo
-│   │   ├── barra-lateral.css # Marca, princípios e painel de senso crítico
-│   │   ├── chat.css          # Mensagens, sugestões e campo de envio
-│   │   ├── material.css      # Material de estudo, questões e rodapé de checagem
-│   │   └── cronograma.css    # Progresso, tarefas e formulários do CRUD
-│   └── js/
-│       ├── main.js           # Ponto de entrada: liga os módulos e carrega os dados
-│       ├── api.js            # Todas as chamadas HTTP (único lugar com as rotas)
-│       ├── dom.js            # el() para criar elementos + formatação segura de texto
-│       ├── mensagens.js      # Balões do chat, "digitando" e avisos de erro
-│       ├── chat.js           # Envio de mensagens, sugestões e respostas da IA
-│       ├── material.js       # Resumo, pontos-chave e questões com correção
-│       ├── checagem.js       # Checagem das respostas + painel de senso crítico
-│       └── cronograma.js     # CRUD das tarefas
-├── docs/
-│   ├── MAPA_DO_CODIGO.md   # Conteúdo de Python → arquivo → função
-│   └── DEPENDENCIAS.md     # Detalhes da IA e erros comuns
-├── dados/                  # Criada automaticamente (fora do Git)
-├── requirements.txt
-├── .env.example
-└── .vercelignore
-```
-
-### Conteúdos de Python aplicados
-
-Projeto acadêmico: cada conteúdo da disciplina aparece em uma parte real do sistema. O roteiro completo, com funções e falas para a apresentação, está em [`docs/MAPA_DO_CODIGO.md`](docs/MAPA_DO_CODIGO.md).
-
-| Conteúdo | Onde aparece |
-|---|---|
-| Variáveis e operadores | `texto.formatar_minutos()` (`//` e `%`) e taxa de verificação em `respostas.py` |
-| Estruturas condicionais | `seguranca.validar_mensagem()` e o bloqueio de pedidos clínicos em `main.chat()` |
-| Estruturas de repetição | `seguranca.e_pedido_clinico()` e `cronograma.gerar_novo_id()` |
-| Listas e matrizes | `cronograma.montar_resumo()`: matriz `[dia, tarefas, concluídas, minutos]` |
-| Strings | `texto.normalizar_texto()` e `texto.converter_duracao_para_minutos()` |
-| Funções | Todos os módulos de `services/` |
-| Mapeamento de arquivos | `arquivos.ler_json()` e `arquivos.salvar_json()` |
-| Tratamento de erros | Arquivo ausente ou corrompido, falha da IA (HTTP 503) e duração inválida |
+1. O estudante envia uma mensagem pelo frontend.
+2. O endpoint `POST /chat` valida o conteúdo recebido.
+3. O filtro de segurança verifica se a solicitação envolve um caso clínico real.
+4. Se a mensagem for educacional, o sistema carrega perfil e tarefas existentes.
+5. O serviço de IA envia o contexto e o prompt de sistema à Groq.
+6. A resposta estruturada é normalizada e validada.
+7. O backend atualiza o perfil, substitui tarefas sugeridas quando necessário e registra a resposta.
+8. A API retorna a resposta e os dados atualizados ao frontend.
 
 ---
 
 ## Tecnologias
 
-| Camada | Tecnologia |
+| Tecnologia | Utilização |
 |---|---|
-| Backend | Python 3.10+, FastAPI, Pydantic, Uvicorn |
-| IA | [Groq API](https://console.groq.com), modelo `openai/gpt-oss-120b` em modo JSON |
-| Frontend | HTML, CSS e JavaScript puros (módulos ES, sem build) |
-| Persistência | Arquivos JSON |
-| Deploy | Vercel (funções Python) |
+| Python 3.10+ | Linguagem principal do backend |
+| FastAPI | Construção da API e entrega da interface |
+| Pydantic | Validação dos dados recebidos |
+| Uvicorn | Servidor local ASGI |
+| Groq SDK | Comunicação atual com o modelo de IA |
+| `openai/gpt-oss-20b` | Modelo configurado no serviço de IA atual |
+| HTML, CSS e JavaScript | Interface web, sem etapa de build |
+| JSON | Persistência local de perfil, tarefas e respostas |
+| python-dotenv | Carregamento de variáveis do arquivo `.env` |
 
 ---
 
-## Como rodar localmente
+## Estrutura do projeto
 
-**Pré-requisitos:** Python 3.10+ e uma chave gratuita da [Groq](https://console.groq.com). A chave é opcional: sem ela, o sistema roda em modo demonstração.
+O código da aplicação está dentro da pasta `Educa-Med-main/` neste repositório.
+
+```text
+Hackathon-DevFest-gemini/
+├── README.md
+├── assets/
+│ └── educa-med-banner.gif
+└── Educa-Med-main/
+ ├── main.py
+ ├── requirements.txt
+ ├──.env.example
+ ├──.gitignore
+ ├── README.md
+ ├── dados/
+ │ ├── perfil.json
+ │ ├── respostas_ia.json
+ │ └── tarefas.json
+ ├── docs/
+ │ ├── DEPENDENCIAS.md
+ │ └── MAPA_DO_CODIGO.md
+ ├── frontend/
+ │ ├── app.js
+ │ ├── estilo.css
+ │ └── index.html
+ └── services/
+ ├── __init__.py
+ ├── arquivos.py
+ ├── cronograma.py
+ ├── ia_service.py
+ ├── perfil.py
+ ├── respostas.py
+ ├── seguranca.py
+ └── texto.py
+```
+
+---
+
+## Como executar localmente
+
+### Pré-requisitos
+
+- Python 3.10 ou superior.
+- `pip`.
+- Chave de API da Groq para usar respostas reais da IA. Sem a chave, a aplicação pode ser executada em modo de demonstração.
+
+### 1. Clonar o repositório
 
 ```bash
-git clone https://github.com/MDN-Solutions/educa-med.git
-cd educa-med
+git clone https://github.com/Danilloschwager/Hackathon-DevFest-gemini.git
+cd Hackathon-DevFest-gemini/Educa-Med-main
+```
 
-python -m venv venv
-source venv/bin/activate          # Windows: venv\Scripts\activate
+### 2. Criar e ativar o ambiente virtual
+
+**Linux / macOS:**
+
+```bash
+python3 -m venv.venv
+source.venv/bin/activate
+```
+
+**Windows PowerShell:**
+
+```powershell
+py -m venv.venv
+.venv\Scripts\Activate.ps1
+```
+
+### 3. Instalar as dependências
+
+```bash
 pip install -r requirements.txt
+```
 
-cp .env.example .env              # depois, cole sua chave no .env
+### 4. Configurar a chave da IA
+
+Crie o arquivo `.env` a partir do modelo:
+
+```bash
+cp.env.example.env
+```
+
+Abra o `.env` e informe sua chave:
+
+```env
+GROQ_API_KEY=sua_chave_groq
+```
+
+A chave pode ser gerada no painel da [Groq](https://console.groq.com/). Não compartilhe esse valor e nunca o envie para o GitHub.
+
+> Sem `GROQ_API_KEY`, o projeto utiliza a resposta de demonstração implementada em `services/ia_service.py`. Nesse modo, as respostas são exemplos e não vêm de uma chamada real ao modelo.
+
+### 5. Iniciar a aplicação
+
+```bash
 uvicorn main:app --reload
 ```
 
-- Aplicação: **http://localhost:8000**
-- Documentação interativa da API (Swagger): **http://localhost:8000/docs**
+Acesse no navegador:
 
-### Variáveis de ambiente
+- **Aplicação:** http://localhost:8000
+- **Documentação interativa da API:** http://localhost:8000/docs
 
-| Variável | Obrigatória | Descrição |
-|---|---|---|
-| `GROQ_API_KEY` | Não | Chave da Groq. Sem ela, ativa o modo demonstração. |
-| `VERCEL` | Automática | Definida pela própria Vercel. Faz os dados serem gravados em `/tmp`. |
-
-### Trocando o modelo de IA
-
-O modelo fica na constante `MODELO_IA`, em `services/ia_service.py`. Para ver os modelos disponíveis na sua conta:
-
-```bash
-python -c "
-from dotenv import load_dotenv; load_dotenv()
-import os; from groq import Groq
-for m in Groq(api_key=os.getenv('GROQ_API_KEY')).models.list().data: print(m.id)
-"
-```
-
-Use um modelo de texto que aceite saída em JSON. Modelos de áudio (`whisper`), voz (`tts`) e moderação (`guard`) não servem.
+Para encerrar o servidor, pressione `Ctrl + C` no terminal.
 
 ---
 
-## API
+## Exemplos de uso
 
-| Método | Rota | Descrição |
-|---|---|---|
-| `POST` | `/chat` | Conversa com a IA (cronograma, explicações e questões) |
-| `GET` | `/tarefas` | Lista as tarefas + resumo semanal e progresso |
-| `POST` | `/tarefas` | Cria uma tarefa |
-| `GET` | `/tarefas/{id}` | Busca uma tarefa |
-| `PUT` | `/tarefas/{id}` | Edita uma tarefa (`dia`, `atividade`, `duracao`, `concluida`) |
-| `DELETE` | `/tarefas/{id}` | Remove uma tarefa |
-| `POST` | `/tarefas/{id}/estudar` | Gera resumo, pontos-chave e questões da tarefa |
-| `GET` | `/respostas` | Histórico de respostas + painel de senso crítico |
-| `PUT` | `/respostas/{id}` | Marca a resposta como `pendente`, `conferida` ou `com_erro` |
-| `DELETE` | `/sessao` | Apaga todos os dados e recomeça |
+### Criar um cronograma pelo chat
 
-**Códigos de resposta:** `200` sucesso · `201` criado · `204` sem conteúdo · `400` dado inválido · `404` não encontrado · `422` corpo fora do formato · `503` IA indisponível.
+Envie uma mensagem como:
 
-<details>
-<summary><b>Exemplos com curl</b></summary>
+> Tenho dificuldade em Anatomia, consigo estudar 1h30 por dia e gosto de aprender com resumos e questões. Monte um cronograma para mim.
+
+O sistema identifica as informações fornecidas e pode propor atividades distribuídas por dia.
+
+### Solicitar material de estudo
+
+> Me explique os conceitos básicos do sistema respiratório e crie questões para eu revisar.
+
+Quando o pedido é educacional, o agente pode devolver um resumo, pontos-chave, questões de múltipla escolha e uma indicação de onde conferir o conteúdo.
+
+### Criar uma tarefa pela API
+
+Com a aplicação em execução, abra outro terminal e rode:
 
 ```bash
-# Conversar com a IA
-curl -X POST http://localhost:8000/chat \
-  -H "Content-Type: application/json" \
-  -d '{"message": "Tenho dificuldade em farmacologia e estudo 2h por dia, de segunda a sexta"}'
-
-# Criar uma tarefa
 curl -X POST http://localhost:8000/tarefas \
-  -H "Content-Type: application/json" \
-  -d '{"dia": "Segunda", "atividade": "Revisar farmacocinética", "duracao": "1h30"}'
-
-# Marcar a tarefa 1 como concluída
-curl -X PUT http://localhost:8000/tarefas/1 \
-  -H "Content-Type: application/json" \
-  -d '{"concluida": true}'
-
-# Gerar material de estudo da tarefa 1
-curl -X POST http://localhost:8000/tarefas/1/estudar
+ -H "Content-Type: application/json" \
+ -d '{"dia":"Segunda","atividade":"Revisar anatomia do sistema respiratório","duracao":"1h30"}'
 ```
 
-Resposta do `POST /chat`:
-
-```json
-{
-  "mensagem": "Montei um cronograma de farmacologia com 2h por dia...",
-  "material": null,
-  "onde_conferir": "Goodman & Gilman — As Bases Farmacológicas da Terapêutica",
-  "id_resposta": 1,
-  "area_atual": "Farmacologia",
-  "cronograma_atualizado": true,
-  "bloqueada": false
-}
-```
-
-</details>
-
----
-
-## Modelo de dados
-
-Os dados ficam em `dados/` (na Vercel, em `/tmp/educa-med-dados/`).
-
-<details>
-<summary><b>Tarefa</b> — <code>tarefas.json</code></summary>
-
-```json
-{
-  "id": 1,
-  "dia": "Segunda",
-  "atividade": "Farmacocinética: absorção e distribuição",
-  "duracao": "2h",
-  "concluida": false,
-  "origem": "ia"
-}
-```
-
-`origem` é `"ia"` ou `"aluno"`. Quando a IA monta um cronograma novo, só as tarefas de origem `"ia"` são substituídas.
-
-</details>
-
-<details>
-<summary><b>Resposta da IA</b> — <code>respostas_ia.json</code></summary>
-
-```json
-{
-  "id": 1,
-  "pergunta": "Me explica farmacocinética e faz questões",
-  "resposta": "Claro! Veja o resumo e treine:",
-  "onde_conferir": "Goodman & Gilman — capítulos de farmacocinética",
-  "status": "pendente",
-  "material": {
-    "resumo": "**Absorção:** ...",
-    "pontos_chave": ["..."],
-    "questoes": [
-      {
-        "pergunta": "Qual via tem biodisponibilidade de 100%?",
-        "alternativas": ["Oral", "Intravenosa", "Sublingual", "Retal"],
-        "correta": 1,
-        "explicacao": "..."
-      }
-    ]
-  }
-}
-```
-
-</details>
-
-<details>
-<summary><b>Perfil</b> — <code>perfil.json</code></summary>
-
-```json
-{ "area": "Farmacologia", "rotina": "2h por dia, de segunda a sexta", "metodo_estudo": "Resumos e questões" }
-```
-
-</details>
-
----
-
-## Deploy na Vercel
-
-A Vercel reconhece o projeto como FastAPI e usa o `index.py` como ponto de entrada.
+### Consultar as tarefas
 
 ```bash
-npx vercel link                                          # cria ou vincula o projeto
-npx vercel env add GROQ_API_KEY --environment production # cole só a chave (gsk_...)
-npx vercel --prod                                        # publica em produção
+curl http://localhost:8000/tarefas
 ```
 
-- O `.vercelignore` impede o envio do `.env`, do `.env.local` e do `venv/`.
-- Ao cadastrar a variável, cole **só o valor** da chave, sem `GROQ_API_KEY=` e sem quebra de linha no fim.
-- Depois de alterar uma variável de ambiente, rode `npx vercel --prod` de novo: o valor só vale para deploys novos.
-- Para publicar a cada push, conecte este repositório em **Project → Settings → Git**.
+### Marcar uma resposta como conferida
 
-> Na Vercel, os dados ficam em `/tmp`, que é **temporário** e **compartilhado** entre todos os visitantes. Veja as [limitações conhecidas](#limitações-conhecidas).
+```bash
+curl -X PUT http://localhost:8000/respostas/1 \
+ -H "Content-Type: application/json" \
+ -d '{"status":"conferida"}'
+```
 
----
-
-## Segurança e limites de uso
-
-- **Uso educacional.** O Educa-Med não faz diagnóstico, não indica conduta e não prescreve. Mensagens com termos de caso real, como *"meu paciente"*, *"posso tomar"* ou *"o que eu tenho"*, recebem uma resposta de limite de uso e não chegam à IA.
-- **Segredos fora do código.** As chaves ficam no `.env` (local) ou nas variáveis de ambiente da Vercel. `.env` e `.env.local` estão no `.gitignore` e no `.vercelignore`. Se uma chave for exposta, revogue-a em [console.groq.com](https://console.groq.com) e gere outra.
-- **Saída da IA tratada como não confiável.** O JSON devolvido é validado no backend, e todo texto passa por escape de HTML no frontend antes de ser exibido.
-- **Limite de tamanho.** Mensagens têm no máximo 1.000 caracteres.
+O identificador `1` é apenas um exemplo; use um ID existente no seu histórico.
 
 ---
 
-## Limitações conhecidas
+## API e endpoints
 
-| Limitação | Impacto | Caminho de solução |
+A API é documentada automaticamente pelo FastAPI. Com o servidor ativo, consulte `http://localhost:8000/docs` para testar as rotas.
+
+| Método | Endpoint | Descrição |
 |---|---|---|
-| Sem login, um único espaço de dados | Todos os visitantes veem o mesmo cronograma | Autenticação + dados por usuário (Fase 2) |
-| Persistência em arquivos JSON | Sem controle de concorrência. Na Vercel, `/tmp` é apagado periodicamente | Banco de dados (Fase 2) |
-| Filtro clínico por palavras-chave | Pode deixar passar pedidos reformulados ou bloquear frases legítimas | Classificador dedicado de intenção (Fase 3) |
-| Conteúdo gerado por IA pode errar | Questões ambíguas ou fontes imprecisas | Checagem pelo aluno (já existe) + banco de questões revisado (Fase 3) |
-| Sem testes automatizados | Regressões só aparecem em teste manual | `pytest` + CI (Fase 1) |
-| Sem limite de requisições | Uso abusivo consome a cota da API de IA | Rate limit por usuário (Fase 2) |
+| `GET` | `/` | Entrega a interface web |
+| `POST` | `/chat` | Processa a mensagem do estudante e aciona o fluxo de IA |
+| `GET` | `/tarefas` | Lista tarefas e resumo do cronograma |
+| `POST` | `/tarefas` | Cria uma tarefa |
+| `GET` | `/tarefas/{id_tarefa}` | Busca uma tarefa pelo identificador |
+| `PUT` | `/tarefas/{id_tarefa}` | Atualiza os dados ou o estado de uma tarefa |
+| `DELETE` | `/tarefas/{id_tarefa}` | Remove uma tarefa |
+| `POST` | `/tarefas/{id_tarefa}/estudar` | Gera material de estudo relacionado à tarefa |
+| `GET` | `/respostas` | Lista respostas e apresenta o indicador de senso crítico |
+| `PUT` | `/respostas/{id_resposta}` | Atualiza o estado de checagem de uma resposta |
+| `DELETE` | `/sessao` | Limpa os dados da sessão e reinicia o espaço de dados |
+
+### Estados de checagem
+
+O endpoint `PUT /respostas/{id_resposta}` aceita os estados:
+
+- `pendente`
+- `conferida`
+- `com_erro`
 
 ---
 
-## Roadmap de escalabilidade
+## Segurança e responsabilidade
 
-A arquitetura já isola os dois pontos que mais mudam em escala: **persistência** (`arquivos.py`) e **provedor de IA** (`ia_service.py`). O caminho de evolução:
+O Educa-Med foi concebido para **uso educacional**. Ele não deve ser utilizado para diagnosticar doenças, recomendar tratamentos, orientar condutas clínicas ou prescrever medicamentos.
 
-```mermaid
-flowchart LR
-    F["Frontend<br/>(web / PWA)"] --> G["API FastAPI<br/>autenticação + rate limit"]
-    G --> SV["services/<br/>(regras de negócio)"]
-    SV --> REPO["Repositórios"]
-    REPO --> DB[("PostgreSQL")]
-    SV --> CACHE[("Cache<br/>Redis")]
-    SV --> PROV["Camada de provedores de IA"]
-    PROV --> P1[["Groq"]]
-    PROV --> P2[["Outros provedores<br/>(fallback)"]]
-```
+- Solicitações identificadas como casos clínicos reais são bloqueadas antes da chamada ao modelo.
+- O prompt de sistema reforça que a IA é apoio ao aprendizado, não substituta de professores ou materiais acadêmicos.
+- As respostas indicam onde o estudante pode conferir o conteúdo.
+- Conteúdo gerado por IA pode conter imprecisões; o estudante deve consultar livros-texto, professores e diretrizes reconhecidas.
+- Chaves de API devem ficar em variáveis de ambiente e nunca em arquivos versionados.
 
-### Fase 1 — Qualidade
-- [ ] Testes unitários dos `services/` e testes de rota com `TestClient` (`pytest`)
-- [ ] IA simulada nos testes (sem consumir cota)
-- [ ] CI no GitHub Actions: lint (`ruff`) + testes a cada pull request
-- [ ] Logs estruturados no lugar de `print`
-
-### Fase 2 — Multiusuário
-- [ ] Autenticação e dados isolados por usuário
-- [ ] PostgreSQL com SQLAlchemy e migrações (Alembic), substituindo `arquivos.py` por repositórios
-- [ ] Rate limit nas rotas que chamam a IA
-- [ ] Adequação à LGPD: consentimento, exportação e exclusão de dados
-
-### Fase 3 — Escala e produto
-- [ ] Respostas em *streaming* (texto aparecendo enquanto é gerado)
-- [ ] Cache de materiais de estudo por tema
-- [ ] Camada de provedores de IA com *fallback* entre modelos
-- [ ] Classificador de intenção para o filtro clínico
-- [ ] Banco de questões revisadas por professores
-- [ ] Métricas de uso e de taxa de verificação por turma
-- [ ] Exportar cronograma (PDF / Google Calendar) e versão PWA
+Este projeto não substitui orientação médica ou formação profissional. Não utilize dados pessoais ou informações identificáveis de pacientes nos testes.
 
 ---
 
-## Contribuindo
+## Limitações e próximos passos
 
-1. Crie uma branch a partir da `main`: `git checkout -b feat/nome-da-melhoria`
-2. Use [Conventional Commits](https://www.conventionalcommits.org/pt-br/): `feat:`, `fix:`, `docs:`, `refactor:`
-3. Teste localmente (interface e `/docs`), inclusive em modo demonstração
-4. Abra um pull request explicando **o que** mudou e **como testar**
+| Limitação atual | Evolução sugerida |
+|---|---|
+| Integração atual com Groq, não Gemini | Migrar o provedor para a API Gemini |
+| Sem Function Calling do modelo | Declarar ferramentas e executar o ciclo de chamada/retorno de ferramentas |
+| Dados em arquivos JSON | Migrar para PostgreSQL ou Firebase quando houver necessidade de múltiplos usuários |
+| Sem autenticação | Criar login e separar os dados por estudante |
+| Espaço de dados compartilhado no protótipo | Isolar tarefas e histórico por usuário |
+| Filtro de segurança baseado em regras | Evoluir para classificação de intenção e testes contra falsos positivos e negativos |
+| Conteúdo gerado pode conter erros | Adicionar referências verificáveis e revisão por docentes |
+| Sem suíte automatizada completa | Criar testes unitários, testes de API e integração contínua |
 
-Nunca envie `.env`, chaves de API ou a pasta `dados/` em um commit.
+### Próxima evolução sugerida: Gemini + Function Calling
+
+Uma implementação compatível com o requisito do hackathon pode disponibilizar ao Gemini ferramentas como:
+
+| Ferramenta proposta | Finalidade |
+|---|---|
+| `consultar_perfil` | Recuperar área de estudo, disponibilidade e método preferido |
+| `listar_tarefas` | Consultar compromissos já cadastrados |
+| `salvar_cronograma` | Persistir um plano de estudos aprovado pelo fluxo do agente |
+| `registrar_tarefa` | Criar uma tarefa real no armazenamento |
+| `atualizar_tarefa` | Marcar uma atividade como concluída ou alterar seus dados |
+
+O fluxo esperado é: o Gemini identifica a necessidade, escolhe uma ferramenta, envia argumentos estruturados, o backend valida e executa a função, e o resultado retorna ao modelo para compor a resposta final.
 
 ---
 
-## Aviso
+## Documentação complementar
 
-O Educa-Med é uma ferramenta **educacional** de apoio aos estudos. Ele não fornece orientação médica, diagnóstico ou prescrição, e não substitui professores, livros-texto ou diretrizes oficiais. Conteúdo gerado por IA pode conter erros: confira sempre em fontes confiáveis.
+- [Mapa do código e roteiro de apresentação](./Educa-Med-main/docs/MAPA_DO_CODIGO.md)
+- [Dependências e configuração da IA atual](./Educa-Med-main/docs/DEPENDENCIAS.md)
+- [Código do backend](./Educa-Med-main/main.py)
+- [Serviço de IA e instruções da persona](./Educa-Med-main/services/ia_service.py)
 
-## Licença
+---
 
-Distribuído sob a licença MIT.
+## Autor
+
+Desenvolvido por **Danillo Schwager**.
+
+[![GitHub](https://img.shields.io/badge/GitHub-Danilloschwager-181717?logo=github)](https://github.com/Danilloschwager)
+
+---
 
 <div align="center">
 
-Desenvolvido pela **[MDN Solutions](https://github.com/MDN-Solutions)**
+**Educa-Med — tecnologia como apoio à aprendizagem, com organização e pensamento crítico.**
 
 </div>
-
